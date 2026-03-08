@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
-import { HardHat, Shield } from 'lucide-react';
+import { HardHat, Shield, ArrowLeft, Lock } from 'lucide-react';
 
 const LoginPage: React.FC = () => {
   const { loginAsWorker, loginAsAdmin } = useAuth();
@@ -39,9 +39,7 @@ const LoginPage: React.FC = () => {
     setIsLoading(true);
     const success = await loginAsWorker(worker.id, worker.name, workerPassword);
     setIsLoading(false);
-    if (!success) {
-      setError(t('auth.wrongPassword'));
-    }
+    if (!success) setError(t('auth.wrongPassword'));
   };
 
   const handleAdminLogin = async () => {
@@ -49,32 +47,55 @@ const LoginPage: React.FC = () => {
     setIsLoading(true);
     const success = await loginAsAdmin(adminPassword);
     setIsLoading(false);
-    if (!success) {
-      setError(t('auth.wrongPassword'));
-    }
+    if (!success) setError(t('auth.wrongPassword'));
   };
 
   if (mode === 'select') {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <div className="absolute top-4 right-4">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        {/* Background decoration */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full gradient-primary opacity-[0.07] blur-3xl" />
+          <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full gradient-primary opacity-[0.05] blur-3xl" />
+        </div>
+
+        <div className="absolute top-4 right-4 z-10">
           <LanguageToggle />
         </div>
-        <div className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-primary/10 mb-4">
-            <HardHat className="w-10 h-10 text-primary" />
+
+        <div className="relative z-10 flex flex-col items-center page-enter">
+          {/* Logo */}
+          <div className="mb-8 text-center">
+            <div className="inline-flex items-center justify-center w-24 h-24 rounded-3xl gradient-primary shadow-primary-glow mb-5 animate-float">
+              <HardHat className="w-12 h-12 text-primary-foreground" />
+            </div>
+            <h1 className="text-4xl font-extrabold text-foreground tracking-tight">
+              {t('app.title')}
+            </h1>
+            <p className="text-muted-foreground mt-2 text-base">
+              Gestion de présence & chantiers
+            </p>
           </div>
-          <h1 className="text-3xl font-bold text-foreground">{t('app.title')}</h1>
-        </div>
-        <div className="flex flex-col gap-4 w-full max-w-sm">
-          <Button size="xl" className="w-full" onClick={() => setMode('worker')}>
-            <HardHat className="w-5 h-5 mr-2" />
-            {t('auth.workerLogin')}
-          </Button>
-          <Button size="xl" variant="worker" className="w-full" onClick={() => setMode('admin')}>
-            <Shield className="w-5 h-5 mr-2" />
-            {t('auth.adminLogin')}
-          </Button>
+
+          {/* Buttons */}
+          <div className="flex flex-col gap-4 w-full max-w-sm stagger-children">
+            <Button
+              size="xl"
+              className="w-full gradient-primary text-primary-foreground shadow-primary-glow hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5 rounded-2xl h-16 text-lg font-bold"
+              onClick={() => setMode('worker')}
+            >
+              <HardHat className="w-6 h-6 mr-3" />
+              {t('auth.workerLogin')}
+            </Button>
+            <Button
+              size="xl"
+              className="w-full gradient-dark text-accent-foreground shadow-strong hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5 rounded-2xl h-16 text-lg font-bold"
+              onClick={() => setMode('admin')}
+            >
+              <Shield className="w-6 h-6 mr-3" />
+              {t('auth.adminLogin')}
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -82,79 +103,137 @@ const LoginPage: React.FC = () => {
 
   if (mode === 'worker') {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <div className="absolute top-4 right-4">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full gradient-primary opacity-[0.07] blur-3xl" />
+        </div>
+        <div className="absolute top-4 right-4 z-10">
           <LanguageToggle />
         </div>
-        <Card className="w-full max-w-sm">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <HardHat className="w-5 h-5 text-primary" />
-              {t('auth.workerLogin')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Select value={selectedWorker} onValueChange={setSelectedWorker}>
-              <SelectTrigger>
-                <SelectValue placeholder={t('auth.selectWorker')} />
-              </SelectTrigger>
-              <SelectContent>
-                {workers?.map((w) => (
-                  <SelectItem key={w.id} value={w.id}>
-                    {w.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              type="password"
-              placeholder={t('auth.password')}
-              value={workerPassword}
-              onChange={(e) => setWorkerPassword(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleWorkerLogin()}
-            />
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button size="lg" className="w-full" onClick={handleWorkerLogin} disabled={!selectedWorker || !workerPassword || isLoading}>
-              {t('auth.login')}
-            </Button>
-            <Button variant="ghost" className="w-full" onClick={() => { setMode('select'); setError(''); }}>
-              {t('common.back')}
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="w-full max-w-sm relative z-10 page-enter">
+          <Card className="glass-card border-0 shadow-strong overflow-hidden">
+            <div className="h-2 gradient-primary w-full" />
+            <CardHeader className="pb-4 pt-6">
+              <CardTitle className="flex items-center gap-3 text-xl">
+                <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-primary-glow">
+                  <HardHat className="w-5 h-5 text-primary-foreground" />
+                </div>
+                {t('auth.workerLogin')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 pb-6">
+              <Select value={selectedWorker} onValueChange={setSelectedWorker}>
+                <SelectTrigger className="h-12 rounded-xl bg-muted/50 border-border/50 focus:border-primary transition-colors">
+                  <SelectValue placeholder={t('auth.selectWorker')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {workers?.map((w) => (
+                    <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  type="password"
+                  placeholder={t('auth.password')}
+                  value={workerPassword}
+                  onChange={(e) => setWorkerPassword(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleWorkerLogin()}
+                  className="h-12 pl-10 rounded-xl bg-muted/50 border-border/50 focus:border-primary transition-colors"
+                />
+              </div>
+              {error && (
+                <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 px-3 py-2 rounded-lg animate-fade-in">
+                  <span>⚠️</span> {error}
+                </div>
+              )}
+              <Button
+                size="lg"
+                className="w-full gradient-primary text-primary-foreground shadow-primary-glow rounded-xl h-12 font-bold transition-all duration-300 hover:-translate-y-0.5"
+                onClick={handleWorkerLogin}
+                disabled={!selectedWorker || !workerPassword || isLoading}
+              >
+                {isLoading ? (
+                  <div className="animate-spin w-5 h-5 border-2 border-primary-foreground border-t-transparent rounded-full" />
+                ) : (
+                  t('auth.login')
+                )}
+              </Button>
+              <Button
+                variant="ghost"
+                className="w-full text-muted-foreground hover:text-foreground rounded-xl"
+                onClick={() => { setMode('select'); setError(''); }}
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                {t('common.back')}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="absolute top-4 right-4">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -left-40 w-80 h-80 rounded-full gradient-dark opacity-[0.05] blur-3xl" />
+      </div>
+      <div className="absolute top-4 right-4 z-10">
         <LanguageToggle />
       </div>
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="w-5 h-5 text-primary" />
-            {t('auth.adminLogin')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Input
-            type="password"
-            placeholder={t('auth.password')}
-            value={adminPassword}
-            onChange={(e) => setAdminPassword(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
-          />
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button size="lg" className="w-full" onClick={handleAdminLogin} disabled={!adminPassword || isLoading}>
-            {t('auth.login')}
-          </Button>
-          <Button variant="ghost" className="w-full" onClick={() => { setMode('select'); setError(''); }}>
-            {t('common.back')}
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="w-full max-w-sm relative z-10 page-enter">
+        <Card className="glass-card border-0 shadow-strong overflow-hidden">
+          <div className="h-2 gradient-dark w-full" />
+          <CardHeader className="pb-4 pt-6">
+            <CardTitle className="flex items-center gap-3 text-xl">
+              <div className="w-10 h-10 rounded-xl gradient-dark flex items-center justify-center">
+                <Shield className="w-5 h-5 text-accent-foreground" />
+              </div>
+              {t('auth.adminLogin')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 pb-6">
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                type="password"
+                placeholder={t('auth.password')}
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
+                className="h-12 pl-10 rounded-xl bg-muted/50 border-border/50 focus:border-primary transition-colors"
+              />
+            </div>
+            {error && (
+              <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 px-3 py-2 rounded-lg animate-fade-in">
+                <span>⚠️</span> {error}
+              </div>
+            )}
+            <Button
+              size="lg"
+              className="w-full gradient-dark text-accent-foreground shadow-strong rounded-xl h-12 font-bold transition-all duration-300 hover:-translate-y-0.5"
+              onClick={handleAdminLogin}
+              disabled={!adminPassword || isLoading}
+            >
+              {isLoading ? (
+                <div className="animate-spin w-5 h-5 border-2 border-accent-foreground border-t-transparent rounded-full" />
+              ) : (
+                t('auth.login')
+              )}
+            </Button>
+            <Button
+              variant="ghost"
+              className="w-full text-muted-foreground hover:text-foreground rounded-xl"
+              onClick={() => { setMode('select'); setError(''); }}
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              {t('common.back')}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };
