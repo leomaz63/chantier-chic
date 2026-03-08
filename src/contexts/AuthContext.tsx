@@ -12,16 +12,10 @@ export interface AppUser {
 interface AuthContextType {
   user: AppUser | null;
   loading: boolean;
-  loginAsWorker: (workerId: string, name: string) => void;
-  loginAsAdmin: (name: string, password: string) => Promise<boolean>;
+  loginAsWorker: (workerId: string, name: string, password: string) => Promise<boolean>;
+  loginAsAdmin: (password: string) => Promise<boolean>;
   logout: () => void;
 }
-
-const ADMIN_ACCOUNTS = [
-  { name: 'Admin 1', password: 'chantier2024!' },
-  { name: 'Admin 2', password: 'chantier2024!' },
-  { name: 'Admin 3', password: 'chantier2024!' },
-];
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -37,23 +31,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(false);
   }, []);
 
-  const loginAsWorker = (workerId: string, name: string) => {
+  const loginAsWorker = async (workerId: string, name: string, password: string): Promise<boolean> => {
+    const { data, error } = await supabase.rpc('verify_worker_password', {
+      p_worker_id: workerId,
+      p_password: password,
+    });
+    if (error || !data) return false;
     const u: AppUser = { id: workerId, name, role: 'worker' };
     setUser(u);
     localStorage.setItem('app_user', JSON.stringify(u));
+    return true;
   };
 
-  const loginAsAdmin = async (name: string, password: string): Promise<boolean> => {
-    const admin = ADMIN_ACCOUNTS.find(
-      (a) => a.name === name && a.password === password
-    );
-    if (admin) {
-      const u: AppUser = { id: `admin-${name}`, name: admin.name, role: 'admin' };
-      setUser(u);
-      localStorage.setItem('app_user', JSON.stringify(u));
-      return true;
-    }
-    return false;
+  const loginAsAdmin = async (password: string): Promise<boolean> => {
+    const { data, error } = await supabase.rpc('verify_admin_password', {
+      p_password: password,
+    });
+    if (error || !data) return false;
+    const u: AppUser = { id: 'admin', name: 'Associé', role: 'admin' };
+    setUser(u);
+    localStorage.setItem('app_user', JSON.stringify(u));
+    return true;
   };
 
   const logout = () => {
