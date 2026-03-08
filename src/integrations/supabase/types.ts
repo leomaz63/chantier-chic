@@ -14,7 +14,210 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      attendance: {
+        Row: {
+          arrival_time: string
+          chantier_id: string
+          created_at: string
+          date: string
+          id: string
+          worker_id: string
+        }
+        Insert: {
+          arrival_time?: string
+          chantier_id: string
+          created_at?: string
+          date?: string
+          id?: string
+          worker_id: string
+        }
+        Update: {
+          arrival_time?: string
+          chantier_id?: string
+          created_at?: string
+          date?: string
+          id?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_chantier_id_fkey"
+            columns: ["chantier_id"]
+            isOneToOne: false
+            referencedRelation: "chantiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chantiers: {
+        Row: {
+          address: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_messages: {
+        Row: {
+          chantier_id: string
+          created_at: string
+          id: string
+          message: string
+          worker_id: string
+        }
+        Insert: {
+          chantier_id: string
+          created_at?: string
+          id?: string
+          message: string
+          worker_id: string
+        }
+        Update: {
+          chantier_id?: string
+          created_at?: string
+          id?: string
+          message?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_messages_chantier_id_fkey"
+            columns: ["chantier_id"]
+            isOneToOne: false
+            referencedRelation: "chantiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_messages_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_photos: {
+        Row: {
+          chantier_id: string
+          created_at: string
+          id: string
+          photo_url: string
+          worker_id: string
+        }
+        Insert: {
+          chantier_id: string
+          created_at?: string
+          id?: string
+          photo_url: string
+          worker_id: string
+        }
+        Update: {
+          chantier_id?: string
+          created_at?: string
+          id?: string
+          photo_url?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_photos_chantier_id_fkey"
+            columns: ["chantier_id"]
+            isOneToOne: false
+            referencedRelation: "chantiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_photos_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      worker_rates: {
+        Row: {
+          chantier_id: string
+          daily_rate: number
+          id: string
+          worker_id: string
+        }
+        Insert: {
+          chantier_id: string
+          daily_rate?: number
+          id?: string
+          worker_id: string
+        }
+        Update: {
+          chantier_id?: string
+          daily_rate?: number
+          id?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_rates_chantier_id_fkey"
+            columns: ["chantier_id"]
+            isOneToOne: false
+            referencedRelation: "chantiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "worker_rates_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workers: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
