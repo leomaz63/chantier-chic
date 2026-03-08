@@ -60,7 +60,8 @@ const LoginPage: React.FC = () => {
           <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full gradient-primary opacity-[0.05] blur-3xl" />
         </div>
 
-        <div className="absolute top-4 right-4 z-10">
+        <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+          <ThemeToggle />
           <LanguageToggle />
         </div>
 
