@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { HardHat, Clock, Camera, MessageSquare, LogOut, CheckCircle2 } from 'lucide-react';
+import { HardHat, Clock, Camera, MessageSquare, LogOut, CheckCircle2, CalendarDays } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 
@@ -32,6 +32,7 @@ const WorkerDashboard: React.FC = () => {
   });
 
   const today = format(new Date(), 'yyyy-MM-dd');
+  const monthStart = format(new Date(new Date().getFullYear(), new Date().getMonth(), 1), 'yyyy-MM-dd');
 
   const { data: todayAttendance } = useQuery({
     queryKey: ['attendance-today', user?.id],
@@ -43,6 +44,20 @@ const WorkerDashboard: React.FC = () => {
         .eq('date', today)
         .maybeSingle();
       return data;
+    },
+    enabled: !!user?.id,
+  });
+
+  const { data: attendanceHistory } = useQuery({
+    queryKey: ['attendance-history', user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('attendance')
+        .select('*, chantiers(name)')
+        .eq('worker_id', user!.id)
+        .gte('date', monthStart)
+        .order('date', { ascending: false });
+      return data || [];
     },
     enabled: !!user?.id,
   });
@@ -227,6 +242,45 @@ const WorkerDashboard: React.FC = () => {
             </Card>
           </>
         )}
+
+        {/* Attendance History */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <CalendarDays className="w-4 h-4 text-primary" />
+                {t('worker.history')}
+              </span>
+              <span className="text-sm font-normal text-muted-foreground">
+                {attendanceHistory?.length || 0} {t('worker.daysWorked')}
+              </span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {attendanceHistory && attendanceHistory.length > 0 ? (
+              <div className="space-y-2">
+                {attendanceHistory.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="flex items-center justify-between py-2 px-3 rounded-md bg-muted/50 text-sm"
+                  >
+                    <span className="font-medium">
+                      {format(new Date(entry.date), 'dd/MM/yyyy')}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {(entry as any).chantiers?.name}
+                    </span>
+                    <span className="text-primary font-mono">
+                      {format(new Date(entry.arrival_time), 'HH:mm')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-sm">{t('worker.noHistory')}</p>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
