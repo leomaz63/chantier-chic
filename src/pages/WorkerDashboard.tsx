@@ -32,6 +32,7 @@ const WorkerDashboard: React.FC = () => {
   });
 
   const today = format(new Date(), 'yyyy-MM-dd');
+  const monthStart = format(new Date(new Date().getFullYear(), new Date().getMonth(), 1), 'yyyy-MM-dd');
 
   const { data: todayAttendance } = useQuery({
     queryKey: ['attendance-today', user?.id],

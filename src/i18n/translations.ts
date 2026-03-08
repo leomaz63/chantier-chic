@@ -54,6 +54,10 @@ export const translations = {
   'worker.todayStatus': { ro: 'Statusul de azi', fr: "Statut d'aujourd'hui" },
   'worker.notLoggedYet': { ro: 'Nu ai pontaj azi', fr: "Pas encore pointé aujourd'hui" },
   'worker.loggedAt': { ro: 'Pontat la', fr: 'Pointé à' },
+  'worker.history': { ro: 'Istoric prezență', fr: 'Historique de présence' },
+  'worker.noHistory': { ro: 'Niciun pontaj încă', fr: 'Aucun pointage pour le moment' },
+  'worker.thisMonth': { ro: 'Luna aceasta', fr: 'Ce mois-ci' },
+  'worker.daysWorked': { ro: 'zile lucrate', fr: 'jours travaillés' },
 
   // Admin
   'admin.dashboard': { ro: 'Tablou de bord', fr: 'Tableau de bord' },
