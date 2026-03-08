@@ -15,9 +15,10 @@ const LoginPage: React.FC = () => {
   const { t } = useLanguage();
   const [mode, setMode] = useState<'select' | 'worker' | 'admin'>('select');
   const [selectedWorker, setSelectedWorker] = useState('');
-  const [adminName, setAdminName] = useState('');
+  const [workerPassword, setWorkerPassword] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const { data: workers } = useQuery({
     queryKey: ['workers-login'],
@@ -31,16 +32,23 @@ const LoginPage: React.FC = () => {
     },
   });
 
-  const handleWorkerLogin = () => {
+  const handleWorkerLogin = async () => {
     const worker = workers?.find((w) => w.id === selectedWorker);
-    if (worker) {
-      loginAsWorker(worker.id, worker.name);
+    if (!worker) return;
+    setError('');
+    setIsLoading(true);
+    const success = await loginAsWorker(worker.id, worker.name, workerPassword);
+    setIsLoading(false);
+    if (!success) {
+      setError(t('auth.wrongPassword'));
     }
   };
 
   const handleAdminLogin = async () => {
     setError('');
-    const success = await loginAsAdmin(adminName, adminPassword);
+    setIsLoading(true);
+    const success = await loginAsAdmin(adminPassword);
+    setIsLoading(false);
     if (!success) {
       setError(t('auth.wrongPassword'));
     }
@@ -98,10 +106,18 @@ const LoginPage: React.FC = () => {
                 ))}
               </SelectContent>
             </Select>
-            <Button size="lg" className="w-full" onClick={handleWorkerLogin} disabled={!selectedWorker}>
+            <Input
+              type="password"
+              placeholder={t('auth.password')}
+              value={workerPassword}
+              onChange={(e) => setWorkerPassword(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleWorkerLogin()}
+            />
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button size="lg" className="w-full" onClick={handleWorkerLogin} disabled={!selectedWorker || !workerPassword || isLoading}>
               {t('auth.login')}
             </Button>
-            <Button variant="ghost" className="w-full" onClick={() => setMode('select')}>
+            <Button variant="ghost" className="w-full" onClick={() => { setMode('select'); setError(''); }}>
               {t('common.back')}
             </Button>
           </CardContent>
@@ -123,16 +139,6 @@ const LoginPage: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Select value={adminName} onValueChange={setAdminName}>
-            <SelectTrigger>
-              <SelectValue placeholder={t('auth.selectName')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Admin 1">Admin 1</SelectItem>
-              <SelectItem value="Admin 2">Admin 2</SelectItem>
-              <SelectItem value="Admin 3">Admin 3</SelectItem>
-            </SelectContent>
-          </Select>
           <Input
             type="password"
             placeholder={t('auth.password')}
@@ -141,10 +147,10 @@ const LoginPage: React.FC = () => {
             onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
           />
           {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button size="lg" className="w-full" onClick={handleAdminLogin} disabled={!adminName || !adminPassword}>
+          <Button size="lg" className="w-full" onClick={handleAdminLogin} disabled={!adminPassword || isLoading}>
             {t('auth.login')}
           </Button>
-          <Button variant="ghost" className="w-full" onClick={() => setMode('select')}>
+          <Button variant="ghost" className="w-full" onClick={() => { setMode('select'); setError(''); }}>
             {t('common.back')}
           </Button>
         </CardContent>

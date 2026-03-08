@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          id: string
+          key: string
+          value: string
+        }
+        Insert: {
+          id?: string
+          key: string
+          value: string
+        }
+        Update: {
+          id?: string
+          key?: string
+          value?: string
+        }
+        Relationships: []
+      }
       attendance: {
         Row: {
           arrival_time: string
@@ -21,6 +39,7 @@ export type Database = {
           created_at: string
           date: string
           id: string
+          is_grand_deplacement: boolean
           worker_id: string
         }
         Insert: {
@@ -29,6 +48,7 @@ export type Database = {
           created_at?: string
           date?: string
           id?: string
+          is_grand_deplacement?: boolean
           worker_id: string
         }
         Update: {
@@ -37,6 +57,7 @@ export type Database = {
           created_at?: string
           date?: string
           id?: string
+          is_grand_deplacement?: boolean
           worker_id?: string
         }
         Relationships: [
@@ -82,6 +103,41 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      salary_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          notes: string | null
+          payment_date: string
+          worker_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          notes?: string | null
+          payment_date?: string
+          worker_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          notes?: string | null
+          payment_date?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salary_payments_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_messages: {
         Row: {
@@ -161,6 +217,44 @@ export type Database = {
           },
         ]
       }
+      vacation_requests: {
+        Row: {
+          created_at: string
+          days_count: number
+          end_date: string
+          id: string
+          start_date: string
+          status: string
+          worker_id: string
+        }
+        Insert: {
+          created_at?: string
+          days_count: number
+          end_date: string
+          id?: string
+          start_date: string
+          status?: string
+          worker_id: string
+        }
+        Update: {
+          created_at?: string
+          days_count?: number
+          end_date?: string
+          id?: string
+          start_date?: string
+          status?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vacation_requests_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       worker_rates: {
         Row: {
           chantier_id: string
@@ -203,18 +297,24 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
+          password_hash: string | null
+          vacation_days_allowed: number
         }
         Insert: {
           created_at?: string
           id?: string
           is_active?: boolean
           name: string
+          password_hash?: string | null
+          vacation_days_allowed?: number
         }
         Update: {
           created_at?: string
           id?: string
           is_active?: boolean
           name?: string
+          password_hash?: string | null
+          vacation_days_allowed?: number
         }
         Relationships: []
       }
@@ -223,7 +323,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      set_worker_password: {
+        Args: { p_password: string; p_worker_id: string }
+        Returns: undefined
+      }
+      verify_admin_password: { Args: { p_password: string }; Returns: boolean }
+      verify_worker_password: {
+        Args: { p_password: string; p_worker_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
