@@ -183,9 +183,10 @@ const LoginPage: React.FC = () => {
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-80 h-80 rounded-full gradient-dark opacity-[0.05] blur-3xl" />
       </div>
-      <div className="absolute top-4 right-4 z-10">
-        <LanguageToggle />
-      </div>
+        <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageToggle />
+        </div>
       <div className="w-full max-w-sm relative z-10 page-enter">
         <Card className="glass-card border-0 shadow-strong overflow-hidden">
           <div className="h-2 gradient-dark w-full" />
