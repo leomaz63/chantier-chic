@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,7 +60,8 @@ const LoginPage: React.FC = () => {
           <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full gradient-primary opacity-[0.05] blur-3xl" />
         </div>
 
-        <div className="absolute top-4 right-4 z-10">
+        <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+          <ThemeToggle />
           <LanguageToggle />
         </div>
 
@@ -107,7 +109,8 @@ const LoginPage: React.FC = () => {
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full gradient-primary opacity-[0.07] blur-3xl" />
         </div>
-        <div className="absolute top-4 right-4 z-10">
+        <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+          <ThemeToggle />
           <LanguageToggle />
         </div>
         <div className="w-full max-w-sm relative z-10 page-enter">
@@ -180,9 +183,10 @@ const LoginPage: React.FC = () => {
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-80 h-80 rounded-full gradient-dark opacity-[0.05] blur-3xl" />
       </div>
-      <div className="absolute top-4 right-4 z-10">
-        <LanguageToggle />
-      </div>
+        <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageToggle />
+        </div>
       <div className="w-full max-w-sm relative z-10 page-enter">
         <Card className="glass-card border-0 shadow-strong overflow-hidden">
           <div className="h-2 gradient-dark w-full" />

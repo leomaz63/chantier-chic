@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { HardHat, Clock, Camera, MessageSquare, LogOut, CheckCircle2, CalendarDays, Palmtree, MapPin } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { toast } from 'sonner';
 import { format, differenceInCalendarDays } from 'date-fns';
 
@@ -184,9 +185,12 @@ const WorkerDashboard: React.FC = () => {
               <p className="text-xs text-accent-foreground/60">{t('worker.welcome')}</p>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={logout} className="text-accent-foreground/70 hover:text-accent-foreground hover:bg-accent-foreground/10 rounded-xl">
-            <LogOut className="w-5 h-5" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="ghost" size="icon" onClick={logout} className="text-accent-foreground/70 hover:text-accent-foreground hover:bg-accent-foreground/10 rounded-xl">
+              <LogOut className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
       </div>
 
