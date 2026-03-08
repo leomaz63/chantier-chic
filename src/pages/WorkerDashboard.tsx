@@ -48,6 +48,20 @@ const WorkerDashboard: React.FC = () => {
     enabled: !!user?.id,
   });
 
+  const { data: attendanceHistory } = useQuery({
+    queryKey: ['attendance-history', user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('attendance')
+        .select('*, chantiers(name)')
+        .eq('worker_id', user!.id)
+        .gte('date', monthStart)
+        .order('date', { ascending: false });
+      return data || [];
+    },
+    enabled: !!user?.id,
+  });
+
   const logArrival = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from('attendance').insert({
