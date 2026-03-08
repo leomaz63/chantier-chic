@@ -242,6 +242,45 @@ const WorkerDashboard: React.FC = () => {
             </Card>
           </>
         )}
+
+        {/* Attendance History */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <CalendarDays className="w-4 h-4 text-primary" />
+                {t('worker.history')}
+              </span>
+              <span className="text-sm font-normal text-muted-foreground">
+                {attendanceHistory?.length || 0} {t('worker.daysWorked')}
+              </span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {attendanceHistory && attendanceHistory.length > 0 ? (
+              <div className="space-y-2">
+                {attendanceHistory.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="flex items-center justify-between py-2 px-3 rounded-md bg-muted/50 text-sm"
+                  >
+                    <span className="font-medium">
+                      {format(new Date(entry.date), 'dd/MM/yyyy')}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {(entry as any).chantiers?.name}
+                    </span>
+                    <span className="text-primary font-mono">
+                      {format(new Date(entry.arrival_time), 'HH:mm')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-sm">{t('worker.noHistory')}</p>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
