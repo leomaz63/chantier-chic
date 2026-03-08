@@ -185,9 +185,12 @@ const WorkerDashboard: React.FC = () => {
               <p className="text-xs text-accent-foreground/60">{t('worker.welcome')}</p>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={logout} className="text-accent-foreground/70 hover:text-accent-foreground hover:bg-accent-foreground/10 rounded-xl">
-            <LogOut className="w-5 h-5" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="ghost" size="icon" onClick={logout} className="text-accent-foreground/70 hover:text-accent-foreground hover:bg-accent-foreground/10 rounded-xl">
+              <LogOut className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
       </div>
 
