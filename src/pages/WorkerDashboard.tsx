@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { HardHat, Clock, Camera, MessageSquare, LogOut, CheckCircle2 } from 'lucide-react';
+import { HardHat, Clock, Camera, MessageSquare, LogOut, CheckCircle2, CalendarDays } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 
