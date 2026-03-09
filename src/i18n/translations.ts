@@ -128,6 +128,11 @@ export const translations = {
   'admin.rejectVacation': { ro: 'Refuză', fr: 'Refuser', ru: 'Отклонить' },
   'admin.vacationRequests': { ro: 'Cereri de concediu', fr: 'Demandes de congé', ru: 'Запросы на отпуск' },
   'admin.passwordRequired': { ro: 'Parola este obligatorie la creare', fr: 'Le mot de passe est obligatoire à la création', ru: 'Пароль обязателен при создании' },
+  'admin.archivedFolder': { ro: 'Arhivate', fr: 'Archivés', ru: 'Архив' },
+  'admin.editName': { ro: 'Modifică numele', fr: 'Modifier le nom', ru: 'Изменить имя' },
+  'admin.nameUpdated': { ro: 'Nume actualizat!', fr: 'Nom mis à jour !', ru: 'Имя обновлено!' },
+  'admin.showArchived': { ro: 'Afișează arhivate', fr: 'Voir les archivés', ru: 'Показать архив' },
+  'admin.hideArchived': { ro: 'Ascunde arhivate', fr: 'Masquer les archivés', ru: 'Скрыть архив' },
 } as const;
 
 export type TranslationKey = keyof typeof translations;
