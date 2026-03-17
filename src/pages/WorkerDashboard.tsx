@@ -211,34 +211,6 @@ const WorkerDashboard: React.FC = () => {
 
       <div className="p-4 space-y-4 max-w-lg mx-auto -mt-2 relative z-10 stagger-children">
         {/* Today's status */}
-        <Card className="glass-card border-0 shadow-medium overflow-hidden">
-          {selectedDateAttendance && <div className="h-1 bg-success w-full" />}
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Clock className="w-4 h-4 text-primary" />
-              </div>
-              {selectedDate === today ? t('worker.todayStatus') : t('worker.selectDate')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {selectedDateAttendance ? (
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-success">
-                  <CheckCircle2 className="w-5 h-5" />
-                  <span className="font-bold">
-                    {t('worker.loggedAt')} {format(new Date(selectedDateAttendance.arrival_time), 'HH:mm')}
-                  </span>
-                </div>
-                <Badge variant="secondary" className="rounded-lg font-medium">
-                  {(selectedDateAttendance as any).chantiers?.name}
-                </Badge>
-              </div>
-            ) : (
-              <p className="text-muted-foreground text-sm">{t('worker.notLoggedYet')}</p>
-            )}
-          </CardContent>
-        </Card>
 
         {/* Log attendance (with date picker) */}
         <Card className="glass-card border-0 shadow-medium overflow-hidden">
