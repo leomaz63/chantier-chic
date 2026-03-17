@@ -241,33 +241,40 @@ const WorkerDashboard: React.FC = () => {
         </Card>
 
         {/* Log attendance (with date picker) */}
-        {!selectedDateAttendance && (
-          <Card className="glass-card border-0 shadow-medium overflow-hidden">
-            <div className="h-1 gradient-primary w-full" />
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">{t('worker.selectSite')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label className="text-xs text-muted-foreground mb-1 block">{t('worker.selectDate')}</Label>
-                <Input
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  max={today}
-                  className="h-12 rounded-xl bg-muted/50 border-border/50"
-                />
+        <Card className="glass-card border-0 shadow-medium overflow-hidden">
+          <div className="h-1 gradient-primary w-full" />
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">{t('worker.selectSite')}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label className="text-xs text-muted-foreground mb-1 block">{t('worker.selectDate')}</Label>
+              <Input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                max={today}
+                className="h-12 rounded-xl bg-muted/50 border-border/50"
+              />
+            </div>
+            <Select value={selectedChantier} onValueChange={setSelectedChantier}>
+              <SelectTrigger className="h-12 rounded-xl bg-muted/50 border-border/50">
+                <SelectValue placeholder={t('worker.selectSite')} />
+              </SelectTrigger>
+              <SelectContent>
+                {chantiers?.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {selectedDateAttendance ? (
+              <div className="flex items-center gap-2 text-success py-2">
+                <CheckCircle2 className="w-5 h-5" />
+                <span className="font-bold text-sm">
+                  {t('worker.loggedAt')} {format(new Date(selectedDateAttendance.arrival_time), 'HH:mm')} — {(selectedDateAttendance as any).chantiers?.name}
+                </span>
               </div>
-              <Select value={selectedChantier} onValueChange={setSelectedChantier}>
-                <SelectTrigger className="h-12 rounded-xl bg-muted/50 border-border/50">
-                  <SelectValue placeholder={t('worker.selectSite')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {chantiers?.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            ) : (
               <Button
                 size="xl"
                 className="w-full gradient-primary text-primary-foreground shadow-primary-glow rounded-xl h-14 font-bold text-base transition-all duration-300 hover:-translate-y-0.5"
@@ -283,9 +290,9 @@ const WorkerDashboard: React.FC = () => {
                   </>
                 )}
               </Button>
-            </CardContent>
-          </Card>
-        )}
+            )}
+          </CardContent>
+        </Card>
 
         {/* Photo & Message */}
         {activeChantierId && (
