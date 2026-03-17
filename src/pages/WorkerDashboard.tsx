@@ -7,11 +7,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { HardHat, Clock, Camera, MessageSquare, LogOut, CheckCircle2, CalendarDays, Palmtree, MapPin } from 'lucide-react';
+import { HardHat, Clock, Camera, MessageSquare, LogOut, CheckCircle2, CalendarDays, Palmtree, BarChart3 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { toast } from 'sonner';
 import { format, differenceInCalendarDays } from 'date-fns';
@@ -28,7 +27,7 @@ const WorkerDashboard: React.FC = () => {
   const queryClient = useQueryClient();
   const [selectedChantier, setSelectedChantier] = useState('');
   const [message, setMessage] = useState('');
-  const [isGrandDeplacement, setIsGrandDeplacement] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [vacationStart, setVacationStart] = useState('');
   const [vacationEnd, setVacationEnd] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -42,30 +41,30 @@ const WorkerDashboard: React.FC = () => {
   });
 
   const today = format(new Date(), 'yyyy-MM-dd');
-  const monthStart = format(new Date(new Date().getFullYear(), new Date().getMonth(), 1), 'yyyy-MM-dd');
 
-  const { data: todayAttendance } = useQuery({
-    queryKey: ['attendance-today', user?.id],
+  // Check if attendance exists for the selected date
+  const { data: selectedDateAttendance } = useQuery({
+    queryKey: ['attendance-date', user?.id, selectedDate],
     queryFn: async () => {
       const { data } = await supabase
         .from('attendance')
         .select('*, chantiers(name)')
         .eq('worker_id', user!.id)
-        .eq('date', today)
+        .eq('date', selectedDate)
         .maybeSingle();
       return data;
     },
     enabled: !!user?.id,
   });
 
-  const { data: attendanceHistory } = useQuery({
-    queryKey: ['attendance-history', user?.id],
+  // Full attendance history (no month filter - get all for monthly summary)
+  const { data: allAttendance } = useQuery({
+    queryKey: ['attendance-all', user?.id],
     queryFn: async () => {
       const { data } = await supabase
         .from('attendance')
         .select('*, chantiers(name)')
         .eq('worker_id', user!.id)
-        .gte('date', monthStart)
         .order('date', { ascending: false });
       return data || [];
     },
@@ -101,19 +100,32 @@ const WorkerDashboard: React.FC = () => {
   const allowedDays = (workerInfo as any)?.vacation_days_allowed || 25;
   const remainingDays = allowedDays - usedVacationDays;
 
-  const logArrival = useMutation({
+  // Monthly summary: group attendance by month
+  const monthlySummary = React.useMemo(() => {
+    if (!allAttendance) return [];
+    const map = new Map<string, number>();
+    allAttendance.forEach((entry: any) => {
+      const monthKey = format(new Date(entry.date), 'yyyy-MM');
+      map.set(monthKey, (map.get(monthKey) || 0) + 1);
+    });
+    return Array.from(map.entries())
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([month, count]) => ({ month, count }));
+  }, [allAttendance]);
+
+  const logAttendance = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from('attendance').insert({
         worker_id: user!.id,
         chantier_id: selectedChantier,
-        is_grand_deplacement: isGrandDeplacement,
+        date: selectedDate,
       });
       if (error) throw error;
     },
     onSuccess: () => {
       toast.success(t('worker.arrivalLogged'));
-      queryClient.invalidateQueries({ queryKey: ['attendance-today'] });
-      queryClient.invalidateQueries({ queryKey: ['attendance-history'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-date'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-all'] });
     },
     onError: () => {
       toast.error(t('worker.alreadyLogged'));
@@ -141,7 +153,7 @@ const WorkerDashboard: React.FC = () => {
 
   const sendMessage = useMutation({
     mutationFn: async () => {
-      const chantierId = todayAttendance?.chantier_id || selectedChantier;
+      const chantierId = selectedDateAttendance?.chantier_id || selectedChantier;
       const { error } = await supabase.from('site_messages').insert({
         worker_id: user!.id,
         chantier_id: chantierId,
@@ -158,7 +170,7 @@ const WorkerDashboard: React.FC = () => {
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const chantierId = todayAttendance?.chantier_id || selectedChantier;
+    const chantierId = selectedDateAttendance?.chantier_id || selectedChantier;
     const fileName = `${user!.id}/${today}/${Date.now()}-${file.name}`;
     const { error: uploadError } = await supabase.storage.from('site-photos').upload(fileName, file);
     if (uploadError) { toast.error(uploadError.message); return; }
@@ -168,8 +180,11 @@ const WorkerDashboard: React.FC = () => {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const activeChantierId = todayAttendance?.chantier_id || selectedChantier;
+  const activeChantierId = selectedDateAttendance?.chantier_id || selectedChantier;
   const vacationDaysValid = vacationStart && vacationEnd && new Date(vacationEnd) >= new Date(vacationStart);
+
+  // Recent history: last 10 entries
+  const recentHistory = allAttendance?.slice(0, 10) || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -197,35 +212,27 @@ const WorkerDashboard: React.FC = () => {
       <div className="p-4 space-y-4 max-w-lg mx-auto -mt-2 relative z-10 stagger-children">
         {/* Today's status */}
         <Card className="glass-card border-0 shadow-medium overflow-hidden">
-          {todayAttendance && <div className="h-1 bg-success w-full" />}
+          {selectedDateAttendance && <div className="h-1 bg-success w-full" />}
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Clock className="w-4 h-4 text-primary" />
               </div>
-              {t('worker.todayStatus')}
+              {selectedDate === today ? t('worker.todayStatus') : t('worker.selectDate')}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {todayAttendance ? (
+            {selectedDateAttendance ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-success">
                   <CheckCircle2 className="w-5 h-5" />
                   <span className="font-bold">
-                    {t('worker.loggedAt')} {format(new Date(todayAttendance.arrival_time), 'HH:mm')}
+                    {t('worker.loggedAt')} {format(new Date(selectedDateAttendance.arrival_time), 'HH:mm')}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant="secondary" className="rounded-lg font-medium">
-                    {(todayAttendance as any).chantiers?.name}
-                  </Badge>
-                  {(todayAttendance as any).is_grand_deplacement && (
-                    <Badge variant="outline" className="rounded-lg">
-                      <MapPin className="w-3 h-3 mr-1" />
-                      {t('worker.grandDeplacement')}
-                    </Badge>
-                  )}
-                </div>
+                <Badge variant="secondary" className="rounded-lg font-medium">
+                  {(selectedDateAttendance as any).chantiers?.name}
+                </Badge>
               </div>
             ) : (
               <p className="text-muted-foreground text-sm">{t('worker.notLoggedYet')}</p>
@@ -233,14 +240,24 @@ const WorkerDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Log arrival */}
-        {!todayAttendance && (
+        {/* Log attendance (with date picker) */}
+        {!selectedDateAttendance && (
           <Card className="glass-card border-0 shadow-medium overflow-hidden">
             <div className="h-1 gradient-primary w-full" />
             <CardHeader className="pb-2">
               <CardTitle className="text-base">{t('worker.selectSite')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1 block">{t('worker.selectDate')}</Label>
+                <Input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  max={today}
+                  className="h-12 rounded-xl bg-muted/50 border-border/50"
+                />
+              </div>
               <Select value={selectedChantier} onValueChange={setSelectedChantier}>
                 <SelectTrigger className="h-12 rounded-xl bg-muted/50 border-border/50">
                   <SelectValue placeholder={t('worker.selectSite')} />
@@ -251,20 +268,13 @@ const WorkerDashboard: React.FC = () => {
                   ))}
                 </SelectContent>
               </Select>
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/50">
-                <Switch id="grand-dep" checked={isGrandDeplacement} onCheckedChange={setIsGrandDeplacement} />
-                <Label htmlFor="grand-dep" className="flex items-center gap-2 cursor-pointer">
-                  <MapPin className="w-4 h-4 text-primary" />
-                  <span className="font-medium">{t('worker.grandDeplacement')}</span>
-                </Label>
-              </div>
               <Button
                 size="xl"
                 className="w-full gradient-primary text-primary-foreground shadow-primary-glow rounded-xl h-14 font-bold text-base transition-all duration-300 hover:-translate-y-0.5"
-                onClick={() => logArrival.mutate()}
-                disabled={!selectedChantier || logArrival.isPending}
+                onClick={() => logAttendance.mutate()}
+                disabled={!selectedChantier || logAttendance.isPending}
               >
-                {logArrival.isPending ? (
+                {logAttendance.isPending ? (
                   <div className="animate-spin w-5 h-5 border-2 border-primary-foreground border-t-transparent rounded-full" />
                 ) : (
                   <>
@@ -312,6 +322,36 @@ const WorkerDashboard: React.FC = () => {
             </Card>
           </div>
         )}
+
+        {/* Monthly Summary */}
+        <Card className="glass-card border-0 shadow-medium">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <BarChart3 className="w-4 h-4 text-primary" />
+              </div>
+              {t('worker.monthlySummary')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {monthlySummary.length > 0 ? (
+              <div className="space-y-2">
+                {monthlySummary.map(({ month, count }) => (
+                  <div key={month} className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-muted/50 text-sm">
+                    <span className="font-semibold capitalize">
+                      {format(new Date(month + '-01'), 'MMMM yyyy')}
+                    </span>
+                    <Badge variant="secondary" className="rounded-lg font-mono text-xs">
+                      {count} {t('worker.daysWorked')}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-sm text-center py-4">{t('worker.noHistory')}</p>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Vacation section */}
         <Card className="glass-card border-0 shadow-medium">
@@ -376,31 +416,23 @@ const WorkerDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Attendance History */}
+        {/* Recent Attendance History */}
         <Card className="glass-card border-0 shadow-medium">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center justify-between">
-              <span className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <CalendarDays className="w-4 h-4 text-primary" />
-                </div>
-                {t('worker.history')}
-              </span>
-              <Badge variant="secondary" className="rounded-lg font-mono text-xs">
-                {attendanceHistory?.length || 0} {t('worker.daysWorked')}
-              </Badge>
+            <CardTitle className="text-base flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <CalendarDays className="w-4 h-4 text-primary" />
+              </div>
+              {t('worker.history')}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {attendanceHistory && attendanceHistory.length > 0 ? (
+            {recentHistory.length > 0 ? (
               <div className="space-y-2">
-                {attendanceHistory.map((entry: any) => (
+                {recentHistory.map((entry: any) => (
                   <div key={entry.id} className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-muted/50 text-sm">
                     <span className="font-semibold">{format(new Date(entry.date), 'dd/MM/yyyy')}</span>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="rounded-lg text-xs">{entry.chantiers?.name}</Badge>
-                      {entry.is_grand_deplacement && <MapPin className="w-3 h-3 text-primary" />}
-                    </div>
+                    <Badge variant="secondary" className="rounded-lg text-xs">{entry.chantiers?.name}</Badge>
                     <span className="text-primary font-mono font-bold">{format(new Date(entry.arrival_time), 'HH:mm')}</span>
                   </div>
                 ))}

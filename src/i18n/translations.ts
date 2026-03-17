@@ -65,6 +65,8 @@ export const translations = {
   'worker.noHistory': { ro: 'Niciun pontaj încă', fr: 'Aucun pointage pour le moment', ru: 'Пока нет записей' },
   'worker.thisMonth': { ro: 'Luna aceasta', fr: 'Ce mois-ci', ru: 'Этот месяц' },
   'worker.daysWorked': { ro: 'zile lucrate', fr: 'jours travaillés', ru: 'отработано дней' },
+  'worker.selectDate': { ro: 'Selectează data', fr: 'Sélectionner la date', ru: 'Выберите дату' },
+  'worker.monthlySummary': { ro: 'Rezumat lunar', fr: 'Cumul mensuel', ru: 'Итог по месяцам' },
   'worker.grandDeplacement': { ro: 'Mare deplasare', fr: 'Grand déplacement', ru: 'Командировка' },
   'worker.vacation': { ro: 'Concediu', fr: 'Congés', ru: 'Отпуск' },
   'worker.requestVacation': { ro: 'Cerere de concediu', fr: 'Demande de congé', ru: 'Запрос отпуска' },
