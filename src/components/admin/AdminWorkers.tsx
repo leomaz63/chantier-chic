@@ -60,17 +60,20 @@ const AdminWorkers: React.FC = () => {
 
   const createWorker = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.from('workers').insert({
-        name: newName, vacation_days_allowed: parseInt(newVacationDays) || 25,
-      }).select().single();
+      // Création du compte via l'Edge Function (service role) : fiche worker
+      // + compte Supabase Auth + rôle, en une seule opération.
+      const { data, error } = await supabase.functions.invoke('admin-workers', {
+        body: { action: 'create', name: newName, password: newPassword, vacation_days: parseInt(newVacationDays) || 25 },
+      });
       if (error) throw error;
-      await supabase.rpc('set_worker_password', { p_worker_id: data.id, p_password: newPassword });
+      if (data?.error) throw new Error(data.error);
     },
     onSuccess: () => {
       toast.success(t('common.save'));
       setNewName(''); setNewPassword(''); setNewVacationDays('25'); setShowCreate(false);
       queryClient.invalidateQueries({ queryKey: ['workers-all'] });
     },
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const updateWorkerName = useMutation({
@@ -108,12 +111,35 @@ const AdminWorkers: React.FC = () => {
   const resetPassword = useMutation({
     mutationFn: async () => {
       if (!resetPasswordId) return;
-      await supabase.rpc('set_worker_password', { p_worker_id: resetPasswordId, p_password: resetPasswordValue });
+      const { data, error } = await supabase.functions.invoke('admin-workers', {
+        body: { action: 'reset_password', worker_id: resetPasswordId, password: resetPasswordValue },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
     },
     onSuccess: () => {
       toast.success(t('admin.passwordSet'));
       setResetPasswordId(null); setResetPasswordValue('');
     },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  // Migration : crée les comptes Auth des compagnons existants qui n'en ont pas.
+  const workersWithoutAccount = (workers || []).filter((w: any) => w.is_active && !w.auth_user_id);
+  const syncAccounts = useMutation({
+    mutationFn: async (defaultPassword: string) => {
+      const { data, error } = await supabase.functions.invoke('admin-workers', {
+        body: { action: 'sync', default_password: defaultPassword },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: () => {
+      toast.success(t('admin.accountsSynced'));
+      queryClient.invalidateQueries({ queryKey: ['workers-all'] });
+    },
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const updateVacationDays = useMutation({
@@ -200,6 +226,28 @@ const AdminWorkers: React.FC = () => {
           </DialogContent>
         </Dialog>
       </div>
+
+      {workersWithoutAccount.length > 0 && (
+        <Card className="border-warning/40 bg-warning/5">
+          <CardContent className="py-3 flex items-center justify-between gap-3 flex-wrap">
+            <p className="text-sm text-foreground">
+              {t('admin.accountsMissing')} ({workersWithoutAccount.length})
+            </p>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={syncAccounts.isPending}
+              onClick={() => {
+                const pw = window.prompt(t('admin.syncPasswordPrompt'));
+                if (pw) syncAccounts.mutate(pw);
+              }}
+            >
+              <KeyRound className="w-3 h-3 mr-1" />
+              {t('admin.createAccounts')}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Edit name dialog */}
       <Dialog open={!!editId} onOpenChange={(open) => { if (!open) setEditId(null); }}>

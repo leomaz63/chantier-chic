@@ -38,6 +38,7 @@ export type Database = {
           chantier_id: string
           created_at: string
           date: string
+          day_fraction: number
           id: string
           is_grand_deplacement: boolean
           worker_id: string
@@ -47,6 +48,7 @@ export type Database = {
           chantier_id: string
           created_at?: string
           date?: string
+          day_fraction?: number
           id?: string
           is_grand_deplacement?: boolean
           worker_id: string
@@ -56,6 +58,7 @@ export type Database = {
           chantier_id?: string
           created_at?: string
           date?: string
+          day_fraction?: number
           id?: string
           is_grand_deplacement?: boolean
           worker_id?: string
@@ -101,6 +104,226 @@ export type Database = {
           is_active?: boolean
           name?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      chantier_workers: {
+        Row: {
+          chantier_id: string
+          created_at: string
+          id: string
+          worker_id: string
+        }
+        Insert: {
+          chantier_id: string
+          created_at?: string
+          id?: string
+          worker_id: string
+        }
+        Update: {
+          chantier_id?: string
+          created_at?: string
+          id?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chantier_workers_chantier_id_fkey"
+            columns: ["chantier_id"]
+            isOneToOne: false
+            referencedRelation: "chantiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chantier_workers_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          chantier_id: string | null
+          created_at: string
+          id: string
+          read_at: string | null
+          title: string
+          type: string
+          worker_id: string
+        }
+        Insert: {
+          body?: string | null
+          chantier_id?: string | null
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          title: string
+          type: string
+          worker_id: string
+        }
+        Update: {
+          body?: string | null
+          chantier_id?: string | null
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          title?: string
+          type?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_chantier_id_fkey"
+            columns: ["chantier_id"]
+            isOneToOne: false
+            referencedRelation: "chantiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_links: {
+        Row: {
+          chantier_id: string
+          created_at: string
+          id: string
+          label: string
+          url: string
+        }
+        Insert: {
+          chantier_id: string
+          created_at?: string
+          id?: string
+          label: string
+          url: string
+        }
+        Update: {
+          chantier_id?: string
+          created_at?: string
+          id?: string
+          label?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_links_chantier_id_fkey"
+            columns: ["chantier_id"]
+            isOneToOne: false
+            referencedRelation: "chantiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_plans: {
+        Row: {
+          chantier_id: string
+          created_at: string
+          file_path: string
+          id: string
+          label: string
+          mime_type: string | null
+        }
+        Insert: {
+          chantier_id: string
+          created_at?: string
+          file_path: string
+          id?: string
+          label: string
+          mime_type?: string | null
+        }
+        Update: {
+          chantier_id?: string
+          created_at?: string
+          file_path?: string
+          id?: string
+          label?: string
+          mime_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_plans_chantier_id_fkey"
+            columns: ["chantier_id"]
+            isOneToOne: false
+            referencedRelation: "chantiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_tasks: {
+        Row: {
+          assigned_worker_id: string | null
+          chantier_id: string
+          created_at: string
+          description: string
+          id: string
+          position: number
+          priority: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_worker_id?: string | null
+          chantier_id: string
+          created_at?: string
+          description: string
+          id?: string
+          position?: number
+          priority?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_worker_id?: string | null
+          chantier_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          position?: number
+          priority?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_tasks_assigned_worker_id_fkey"
+            columns: ["assigned_worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_tasks_chantier_id_fkey"
+            columns: ["chantier_id"]
+            isOneToOne: false
+            referencedRelation: "chantiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          role?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -293,27 +516,27 @@ export type Database = {
       }
       workers: {
         Row: {
+          auth_user_id: string | null
           created_at: string
           id: string
           is_active: boolean
           name: string
-          password_hash: string | null
           vacation_days_allowed: number
         }
         Insert: {
+          auth_user_id?: string | null
           created_at?: string
           id?: string
           is_active?: boolean
           name: string
-          password_hash?: string | null
           vacation_days_allowed?: number
         }
         Update: {
+          auth_user_id?: string | null
           created_at?: string
           id?: string
           is_active?: boolean
           name?: string
-          password_hash?: string | null
           vacation_days_allowed?: number
         }
         Relationships: []
@@ -323,15 +546,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      set_worker_password: {
-        Args: { p_password: string; p_worker_id: string }
-        Returns: undefined
+      current_worker_id: { Args: Record<string, never>; Returns: string }
+      get_login_directory: {
+        Args: Record<string, never>
+        Returns: { id: string; name: string }[]
       }
-      verify_admin_password: { Args: { p_password: string }; Returns: boolean }
-      verify_worker_password: {
-        Args: { p_password: string; p_worker_id: string }
-        Returns: boolean
-      }
+      is_admin: { Args: Record<string, never>; Returns: boolean }
+      is_assigned_to: { Args: { p_chantier_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

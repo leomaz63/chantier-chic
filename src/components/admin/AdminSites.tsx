@@ -6,7 +6,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Building2, Pencil, ChevronDown, ChevronRight, Archive } from 'lucide-react';
+import { Plus, Building2, Pencil, ChevronDown, ChevronRight, Archive, FolderOpen } from 'lucide-react';
+import SiteDetailDialog from './SiteDetailDialog';
 import { toast } from 'sonner';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
@@ -23,6 +24,7 @@ const AdminSites: React.FC = () => {
   const [editName, setEditName] = useState('');
   const [editAddress, setEditAddress] = useState('');
   const [showArchived, setShowArchived] = useState(false);
+  const [detailSite, setDetailSite] = useState<{ id: string; name: string } | null>(null);
 
   const { data: chantiers } = useQuery({
     queryKey: ['chantiers-all'],
@@ -87,6 +89,9 @@ const AdminSites: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setDetailSite({ id: c.id, name: c.name })}>
+            <FolderOpen className="w-3 h-3 mr-1" />{t('admin.manageSite')}
+          </Button>
           <Button variant="ghost" size="sm" onClick={() => openEdit(c)}>
             <Pencil className="w-3 h-3" />
           </Button>
@@ -116,6 +121,8 @@ const AdminSites: React.FC = () => {
           </DialogContent>
         </Dialog>
       </div>
+
+      <SiteDetailDialog chantier={detailSite} onClose={() => setDetailSite(null)} />
 
       {/* Edit dialog */}
       <Dialog open={!!editId} onOpenChange={(open) => { if (!open) setEditId(null); }}>

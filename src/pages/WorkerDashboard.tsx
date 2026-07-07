@@ -12,6 +12,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { HardHat, Clock, Camera, MessageSquare, LogOut, CheckCircle2, CalendarDays, Palmtree, BarChart3 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import WorkerTasks from '@/components/worker/WorkerTasks';
+import WorkerDocuments from '@/components/worker/WorkerDocuments';
+import NotificationsBell from '@/components/worker/NotificationsBell';
 import { toast } from 'sonner';
 import { format, differenceInCalendarDays } from 'date-fns';
 
@@ -28,16 +31,20 @@ const WorkerDashboard: React.FC = () => {
   const [selectedChantier, setSelectedChantier] = useState('');
   const [message, setMessage] = useState('');
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [dayFraction, setDayFraction] = useState<1 | 0.5>(1);
   const [vacationStart, setVacationStart] = useState('');
   const [vacationEnd, setVacationEnd] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: chantiers } = useQuery({
-    queryKey: ['chantiers-active'],
+    queryKey: ['chantiers-active', user?.id],
     queryFn: async () => {
+      // Les RLS ne retournent que les chantiers actifs auxquels ce compagnon
+      // est affecté (table chantier_workers) : garde-fou contre les erreurs.
       const { data } = await supabase.from('chantiers').select('*').eq('is_active', true).order('name');
       return data || [];
     },
+    enabled: !!user?.id,
   });
 
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -106,7 +113,7 @@ const WorkerDashboard: React.FC = () => {
     const map = new Map<string, number>();
     allAttendance.forEach((entry: any) => {
       const monthKey = format(new Date(entry.date), 'yyyy-MM');
-      map.set(monthKey, (map.get(monthKey) || 0) + 1);
+      map.set(monthKey, (map.get(monthKey) || 0) + Number(entry.day_fraction ?? 1));
     });
     return Array.from(map.entries())
       .sort((a, b) => b[0].localeCompare(a[0]))
@@ -119,6 +126,7 @@ const WorkerDashboard: React.FC = () => {
         worker_id: user!.id,
         chantier_id: selectedChantier,
         date: selectedDate,
+        day_fraction: dayFraction,
       });
       if (error) throw error;
     },
@@ -201,6 +209,7 @@ const WorkerDashboard: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <NotificationsBell />
             <ThemeToggle />
             <Button variant="ghost" size="icon" onClick={logout} className="text-accent-foreground/70 hover:text-accent-foreground hover:bg-accent-foreground/10 rounded-xl">
               <LogOut className="w-5 h-5" />
@@ -239,11 +248,32 @@ const WorkerDashboard: React.FC = () => {
                 ))}
               </SelectContent>
             </Select>
+            {!selectedDateAttendance && (
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant={dayFraction === 1 ? 'default' : 'outline'}
+                  className="rounded-xl h-10"
+                  onClick={() => setDayFraction(1)}
+                >
+                  {t('worker.fullDay')}
+                </Button>
+                <Button
+                  type="button"
+                  variant={dayFraction === 0.5 ? 'default' : 'outline'}
+                  className="rounded-xl h-10"
+                  onClick={() => setDayFraction(0.5)}
+                >
+                  {t('worker.halfDay')}
+                </Button>
+              </div>
+            )}
             {selectedDateAttendance ? (
               <div className="flex items-center gap-2 text-success py-2">
                 <CheckCircle2 className="w-5 h-5" />
                 <span className="font-bold text-sm">
                   {t('worker.loggedAt')} {format(new Date(selectedDateAttendance.arrival_time), 'HH:mm')} — {(selectedDateAttendance as any).chantiers?.name}
+                  {Number((selectedDateAttendance as any).day_fraction) === 0.5 ? ` (${t('worker.halfDay')})` : ''}
                 </span>
               </div>
             ) : (
@@ -301,6 +331,12 @@ const WorkerDashboard: React.FC = () => {
             </Card>
           </div>
         )}
+
+        {/* Tâches assignées */}
+        <WorkerTasks />
+
+        {/* Documents du chantier sélectionné */}
+        {activeChantierId && <WorkerDocuments chantierId={activeChantierId} />}
 
         {/* Monthly Summary */}
         <Card className="glass-card border-0 shadow-medium">
@@ -410,7 +446,10 @@ const WorkerDashboard: React.FC = () => {
               <div className="space-y-2">
                 {recentHistory.map((entry: any) => (
                   <div key={entry.id} className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-muted/50 text-sm">
-                    <span className="font-semibold">{format(new Date(entry.date), 'dd/MM/yyyy')}</span>
+                    <span className="font-semibold">
+                      {format(new Date(entry.date), 'dd/MM/yyyy')}
+                      {Number(entry.day_fraction) === 0.5 ? ' · ½' : ''}
+                    </span>
                     <Badge variant="secondary" className="rounded-lg text-xs">{entry.chantiers?.name}</Badge>
                     <span className="text-primary font-mono font-bold">{format(new Date(entry.arrival_time), 'HH:mm')}</span>
                   </div>

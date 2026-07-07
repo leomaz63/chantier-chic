@@ -44,14 +44,16 @@ const AdminDashboard: React.FC = () => {
     attendance.forEach((a: any) => {
       const wName = a.workers?.name || 'Unknown';
       const existing = map.get(a.worker_id) || { name: wName, days: 0, sites: new Set<string>() };
-      existing.days++;
+      existing.days += Number(a.day_fraction ?? 1);
       existing.sites.add(a.chantier_id);
       map.set(a.worker_id, existing);
     });
     return Array.from(map.entries()).map(([id, data]) => {
       const workerRates = rates?.filter((r: any) => r.worker_id === id) || [];
       const totalCost = workerRates.reduce((sum: number, r: any) => {
-        const daysOnSite = attendance!.filter((a: any) => a.worker_id === id && a.chantier_id === r.chantier_id).length;
+        const daysOnSite = attendance!
+          .filter((a: any) => a.worker_id === id && a.chantier_id === r.chantier_id)
+          .reduce((d: number, a: any) => d + Number(a.day_fraction ?? 1), 0);
         return sum + daysOnSite * Number(r.daily_rate);
       }, 0);
       return { id, name: data.name, days: data.days, sites: data.sites.size, cost: totalCost };
@@ -65,14 +67,16 @@ const AdminDashboard: React.FC = () => {
     attendance.forEach((a: any) => {
       const cName = a.chantiers?.name || 'Unknown';
       const existing = map.get(a.chantier_id) || { name: cName, days: 0, workers: new Set<string>() };
-      existing.days++;
+      existing.days += Number(a.day_fraction ?? 1);
       existing.workers.add(a.worker_id);
       map.set(a.chantier_id, existing);
     });
     return Array.from(map.entries()).map(([id, data]) => {
       const siteRates = rates?.filter((r: any) => r.chantier_id === id) || [];
       const totalCost = siteRates.reduce((sum: number, r: any) => {
-        const daysOnSite = attendance!.filter((a: any) => a.chantier_id === id && a.worker_id === r.worker_id).length;
+        const daysOnSite = attendance!
+          .filter((a: any) => a.chantier_id === id && a.worker_id === r.worker_id)
+          .reduce((d: number, a: any) => d + Number(a.day_fraction ?? 1), 0);
         return sum + daysOnSite * Number(r.daily_rate);
       }, 0);
       return { id, name: data.name, manDays: data.days, workers: data.workers.size, cost: totalCost };

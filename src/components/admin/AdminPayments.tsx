@@ -108,16 +108,21 @@ const AdminPayments: React.FC = () => {
       const workerRates = rates?.filter((r: any) => r.worker_id === w.id) || [];
 
       let totalDue = 0;
+      let days = 0;
       workerAttendance.forEach((a: any) => {
+        const fraction = Number(a.day_fraction ?? 1);
+        days += fraction;
         const rate = workerRates.find((r: any) => r.chantier_id === a.chantier_id);
-        totalDue += rate ? Number(rate.daily_rate) : 0;
+        totalDue += rate ? Number(rate.daily_rate) * fraction : 0;
+        // Le grand déplacement est une indemnité journalière : versée en entier
+        // dès qu'il y a présence sur site ce jour-là, même en demi-journée.
         if (a.is_grand_deplacement) totalDue += gdRate;
       });
 
       const totalPaid = payments?.filter((p: any) => p.worker_id === w.id).reduce((s: number, p: any) => s + Number(p.amount), 0) || 0;
       const balance = totalPaid - totalDue;
 
-      return { id: w.id, name: w.name, totalDue, totalPaid, balance, days: workerAttendance.length };
+      return { id: w.id, name: w.name, totalDue, totalPaid, balance, days };
     });
   }, [workers, attendance, rates, payments, gdRate]);
 

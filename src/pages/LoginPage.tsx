@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
-import { HardHat, Shield, ArrowLeft, Lock } from 'lucide-react';
+import { HardHat, Shield, ArrowLeft, Lock, Mail } from 'lucide-react';
 
 const LoginPage: React.FC = () => {
   const { loginAsWorker, loginAsAdmin } = useAuth();
@@ -17,28 +17,26 @@ const LoginPage: React.FC = () => {
   const [mode, setMode] = useState<'select' | 'worker' | 'admin'>('select');
   const [selectedWorker, setSelectedWorker] = useState('');
   const [workerPassword, setWorkerPassword] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const { data: workers } = useQuery({
-    queryKey: ['workers-login'],
+    queryKey: ['login-directory'],
     queryFn: async () => {
-      const { data } = await supabase
-        .from('workers')
-        .select('*')
-        .eq('is_active', true)
-        .order('name');
+      // Annuaire minimal (id + nom) exposé par une fonction SECURITY DEFINER :
+      // rien d'autre n'est lisible sans session.
+      const { data } = await supabase.rpc('get_login_directory');
       return data || [];
     },
   });
 
   const handleWorkerLogin = async () => {
-    const worker = workers?.find((w) => w.id === selectedWorker);
-    if (!worker) return;
+    if (!selectedWorker) return;
     setError('');
     setIsLoading(true);
-    const success = await loginAsWorker(worker.id, worker.name, workerPassword);
+    const success = await loginAsWorker(selectedWorker, workerPassword);
     setIsLoading(false);
     if (!success) setError(t('auth.wrongPassword'));
   };
@@ -46,7 +44,7 @@ const LoginPage: React.FC = () => {
   const handleAdminLogin = async () => {
     setError('');
     setIsLoading(true);
-    const success = await loginAsAdmin(adminPassword);
+    const success = await loginAsAdmin(adminEmail.trim(), adminPassword);
     setIsLoading(false);
     if (!success) setError(t('auth.wrongPassword'));
   };
@@ -200,6 +198,16 @@ const LoginPage: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-4 pb-6">
             <div className="relative">
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                type="email"
+                placeholder={t('auth.adminEmail')}
+                value={adminEmail}
+                onChange={(e) => setAdminEmail(e.target.value)}
+                className="h-12 pl-10 rounded-xl bg-muted/50 border-border/50 focus:border-primary transition-colors"
+              />
+            </div>
+            <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type="password"
@@ -219,7 +227,7 @@ const LoginPage: React.FC = () => {
               size="lg"
               className="w-full gradient-dark text-accent-foreground shadow-strong rounded-xl h-12 font-bold transition-all duration-300 hover:-translate-y-0.5"
               onClick={handleAdminLogin}
-              disabled={!adminPassword || isLoading}
+              disabled={!adminEmail.trim() || !adminPassword || isLoading}
             >
               {isLoading ? (
                 <div className="animate-spin w-5 h-5 border-2 border-accent-foreground border-t-transparent rounded-full" />

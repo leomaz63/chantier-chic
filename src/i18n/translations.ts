@@ -135,6 +135,55 @@ export const translations = {
   'admin.nameUpdated': { ro: 'Nume actualizat!', fr: 'Nom mis à jour !', ru: 'Имя обновлено!' },
   'admin.showArchived': { ro: 'Afișează arhivate', fr: 'Voir les archivés', ru: 'Показать архив' },
   'admin.hideArchived': { ro: 'Ascunde arhivate', fr: 'Masquer les archivés', ru: 'Скрыть архив' },
+  'admin.manageSite': { ro: 'Gestionează', fr: 'Gérer', ru: 'Управлять' },
+  'admin.assignHint': { ro: 'Muncitorii bifați pot ponta pe acest șantier.', fr: 'Les compagnons cochés peuvent pointer sur ce chantier.', ru: 'Отмеченные работники могут отмечаться на этом объекте.' },
+  'admin.accountsMissing': { ro: 'Muncitori fără cont de conectare', fr: 'Compagnons sans compte de connexion', ru: 'Работники без учётной записи' },
+  'admin.createAccounts': { ro: 'Creează conturile', fr: 'Créer les comptes', ru: 'Создать учётные записи' },
+  'admin.accountsSynced': { ro: 'Conturi create!', fr: 'Comptes créés !', ru: 'Учётные записи созданы!' },
+  'admin.syncPasswordPrompt': { ro: 'Parolă temporară pentru conturile noi (min. 6 caractere) :', fr: 'Mot de passe temporaire pour les nouveaux comptes (6 caractères min.) :', ru: 'Временный пароль для новых учётных записей (мин. 6 символов):' },
+  'admin.passwordMinLength': { ro: 'Minim 6 caractere.', fr: '6 caractères minimum.', ru: 'Минимум 6 символов.' },
+
+  // Auth (suite)
+  'auth.adminEmail': { ro: 'E-mail asociat', fr: 'E-mail associé', ru: 'E-mail администратора' },
+
+  // Pointage demi-journée
+  'worker.fullDay': { ro: 'Zi întreagă', fr: 'Journée', ru: 'Полный день' },
+  'worker.halfDay': { ro: 'Jumătate de zi', fr: 'Demi-journée', ru: 'Полдня' },
+  'worker.noSiteAssigned': { ro: 'Niciun șantier atribuit. Contactați asociatul.', fr: "Aucun chantier affecté. Contactez l'associé.", ru: 'Нет назначенных объектов. Обратитесь к администратору.' },
+
+  // Documents de chantier
+  'docs.documents': { ro: 'Documente', fr: 'Documents', ru: 'Документы' },
+  'docs.links': { ro: 'Linkuri (Google Drive…)', fr: 'Liens (Google Drive…)', ru: 'Ссылки (Google Drive…)' },
+  'docs.linkLabel': { ro: 'Denumire link', fr: 'Libellé du lien', ru: 'Название ссылки' },
+  'docs.plans': { ro: 'Planuri (PDF / imagini)', fr: 'Plans (PDF / images)', ru: 'Чертежи (PDF / фото)' },
+  'docs.planLabel': { ro: 'Denumire plan (opțional)', fr: 'Libellé du plan (optionnel)', ru: 'Название чертежа (необязательно)' },
+  'docs.uploadPlan': { ro: 'Încarcă un plan', fr: 'Charger un plan', ru: 'Загрузить чертёж' },
+  'docs.planUploaded': { ro: 'Plan încărcat!', fr: 'Plan chargé !', ru: 'Чертёж загружен!' },
+  'docs.latest': { ro: 'Ultima versiune', fr: 'Dernière version', ru: 'Актуальная версия' },
+
+  // Tâches (devis)
+  'tasks.tasks': { ro: 'Sarcini', fr: 'Tâches', ru: 'Задачи' },
+  'tasks.myTasks': { ro: 'Sarcinile mele', fr: 'Mes tâches', ru: 'Мои задачи' },
+  'tasks.importFromDevis': { ro: 'Import din deviz (o linie = o sarcină)', fr: 'Import depuis le devis (une ligne = une tâche)', ru: 'Импорт из сметы (одна строка = одна задача)' },
+  'tasks.importPlaceholder': { ro: 'Lipiți liniile devizului aici…', fr: 'Collez ici les lignes du devis…', ru: 'Вставьте сюда строки сметы…' },
+  'tasks.import': { ro: 'Importă', fr: 'Importer', ru: 'Импортировать' },
+  'tasks.imported': { ro: 'Sarcini create!', fr: 'Tâches créées !', ru: 'Задачи созданы!' },
+  'tasks.todo': { ro: 'De făcut', fr: 'À faire', ru: 'Сделать' },
+  'tasks.inProgress': { ro: 'În lucru', fr: 'En cours', ru: 'В работе' },
+  'tasks.done': { ro: 'Terminat', fr: 'Fait', ru: 'Готово' },
+  'tasks.priority1': { ro: 'Urgent', fr: 'Haute', ru: 'Срочно' },
+  'tasks.priority2': { ro: 'Normal', fr: 'Normale', ru: 'Обычная' },
+  'tasks.priority3': { ro: 'Scăzut', fr: 'Basse', ru: 'Низкая' },
+  'tasks.assignTo': { ro: 'Atribuie', fr: 'Assigner à', ru: 'Назначить' },
+  'tasks.unassigned': { ro: 'Neatribuit', fr: 'Non assignée', ru: 'Не назначена' },
+  'tasks.changeStatus': { ro: 'Schimbă starea', fr: 'Changer le statut', ru: 'Изменить статус' },
+
+  // Notifications in-app
+  'notif.notifications': { ro: 'Notificări', fr: 'Notifications', ru: 'Уведомления' },
+  'notif.empty': { ro: 'Nicio notificare', fr: 'Aucune notification', ru: 'Нет уведомлений' },
+  'notif.taskAssigned': { ro: 'Sarcină nouă atribuită', fr: 'Nouvelle tâche assignée', ru: 'Назначена новая задача' },
+  'notif.vacationApproved': { ro: 'Concediu aprobat', fr: 'Congé approuvé', ru: 'Отпуск одобрен' },
+  'notif.vacationRejected': { ro: 'Concediu refuzat', fr: 'Congé refusé', ru: 'Отпуск отклонён' },
 } as const;
 
 export type TranslationKey = keyof typeof translations;

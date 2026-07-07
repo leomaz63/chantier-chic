@@ -57,6 +57,18 @@ const AdminSettings: React.FC = () => {
     },
   });
 
+  const changeAdminPassword = useMutation({
+    mutationFn: async (password: string) => {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(t('admin.passwordSet'));
+      setAdminPw('');
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const updateVacation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
       const { error } = await supabase.from('vacation_requests').update({ status } as any).eq('id', id);
@@ -130,7 +142,7 @@ const AdminSettings: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Admin password */}
+      {/* Admin password — via Supabase Auth (plus jamais stocké en clair) */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -148,15 +160,13 @@ const AdminSettings: React.FC = () => {
               className="flex-1"
             />
             <Button
-              onClick={() => {
-                updateSetting.mutate({ key: 'admin_password', value: adminPw });
-                setAdminPw('');
-              }}
-              disabled={!adminPw.trim()}
+              onClick={() => changeAdminPassword.mutate(adminPw)}
+              disabled={adminPw.trim().length < 6 || changeAdminPassword.isPending}
             >
               {t('common.save')}
             </Button>
           </div>
+          <p className="text-xs text-muted-foreground">{t('admin.passwordMinLength')}</p>
         </CardContent>
       </Card>
     </div>
