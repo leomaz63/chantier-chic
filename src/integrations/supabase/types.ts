@@ -217,6 +217,24 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       vacation_requests: {
         Row: {
           created_at: string
@@ -293,27 +311,27 @@ export type Database = {
       }
       workers: {
         Row: {
+          auth_user_id: string | null
           created_at: string
           id: string
           is_active: boolean
           name: string
-          password_hash: string | null
           vacation_days_allowed: number
         }
         Insert: {
+          auth_user_id?: string | null
           created_at?: string
           id?: string
           is_active?: boolean
           name: string
-          password_hash?: string | null
           vacation_days_allowed?: number
         }
         Update: {
+          auth_user_id?: string | null
           created_at?: string
           id?: string
           is_active?: boolean
           name?: string
-          password_hash?: string | null
           vacation_days_allowed?: number
         }
         Relationships: []
@@ -323,18 +341,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      set_worker_password: {
-        Args: { p_password: string; p_worker_id: string }
-        Returns: undefined
-      }
-      verify_admin_password: { Args: { p_password: string }; Returns: boolean }
-      verify_worker_password: {
-        Args: { p_password: string; p_worker_id: string }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
         Returns: boolean
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "worker"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -461,6 +477,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "worker"],
+    },
   },
 } as const
